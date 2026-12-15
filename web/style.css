@@ -259,3 +259,9 @@ button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 .sig.mini .d { width: 16px; height: 16px; } .sig.mini .s { width: 44px; height: 16px; border-radius: 8px; } .sig.mini .g { gap: 6px; flex: none; }
 .mchip { flex: none; } .mchip .g { flex-wrap: nowrap; gap: 5px; } .mchip .d { width: 12px; height: 12px; } .mchip .s { width: 28px; height: 12px; border-radius: 6px; }
 .mrow { flex-wrap: nowrap; white-space: nowrap; }
+
+/* 미션 안내: 전신기를 눌러 시작하라는 알림(화면에 버튼이 없으므로 눈에 띄게) */
+.trycue { display: flex; align-items: center; gap: 18px; padding: 16px 30px; border: 2px solid var(--brass); border-radius: 10px; background: var(--paper); box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--line); font-family: var(--serif); font-weight: 700; font-size: 25px; line-height: 1.5; color: var(--ink); text-align: left; }
+.trycue i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--red); animation: trypulse 1.1s ease-in-out infinite; }
+@keyframes trypulse { 0%, 100% { transform: scale(.7); opacity: .45; } 50% { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .trycue i { animation: none; } }

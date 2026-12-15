@@ -297,7 +297,7 @@ async function infoAnim(k, low, t) {
 // 미션 안내 + 전신기 한 번 눌러 보기(카이사르는 바로 시작)
 function guide() {
   const t = show('guide', topBar(winLabel(), '미션 안내') + `<div class="body center" style="gap:26px">${torus('guide', STORY.guide[G.cipher][G.grade], true)}
-    ${G.cipher === 'caesar' ? '<button class="btn y" id="go">시작</button>' : `<div class="row">${keyBtn()}<div class="h" id="try">${G.cipher === 'tap' ? STORY.tryTap : STORY.tryKey[G.grade]}</div></div>`}</div>`);
+    ${G.cipher === 'caesar' ? '<button class="btn y" id="go">시작</button>' : `<div class="row">${keyBtn()}<div class="trycue"><i></i><span id="try">${lines(G.cipher === 'tap' ? STORY.tryTap : STORY.tryKey[G.grade])}</span></div></div>`}</div>`);
   if (G.cipher === 'caesar') { $('#go').onclick = () => solve(); return; }
   Input.down = () => { G.cipher === 'tap' ? knock() : tone('me', true, 620); };
   Input.up = async () => { tone('me', false); Input.clear(); $('#try').textContent = '좋아, 전보가 온다.'; await wait(900); if (alive(t)) solve(); };

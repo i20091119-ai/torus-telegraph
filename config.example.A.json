@@ -1,0 +1,15 @@
+{
+  "console": "A",
+  "hub": "",
+  "printerSide": "right",
+  "showKeyButton": false,
+  "rotate": 180,
+  "gpio": 17,
+  "printer": {
+    "type": "usb",
+    "vendor": "0x0000",
+    "product": "0x0000"
+  },
+  "paperWidth": 576,
+  "adminPin": "0000"
+}

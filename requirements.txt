@@ -1,0 +1,7 @@
+aiohttp>=3.9
+pillow>=10
+# 영수증 프린터를 쓸 때
+python-escpos>=3.0
+# 라즈베리파이에서 전신기(GPIO)를 쓸 때
+# gpiozero
+# lgpio

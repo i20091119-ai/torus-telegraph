@@ -1,0 +1,11 @@
+{
+  "console": "B",
+  "hub": "ws://192.168.10.1:8000/ws",
+  "printVia": "http://192.168.10.1:8000",
+  "printerSide": "left",
+  "showKeyButton": false,
+  "rotate": 180,
+  "gpio": 17,
+  "printer": null,
+  "adminPin": "0000"
+}

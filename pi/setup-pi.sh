@@ -96,7 +96,20 @@ sudo raspi-config nonint do_blanking 1 || echo "   (화면 꺼짐 설정은 '설
 echo "== 전원 버튼(보드 J2): 한 번 누르면 바로 정상 종료"
 sudo mkdir -p /etc/systemd/logind.conf.d
 printf '[Login]\nHandlePowerKey=poweroff\nPowerKeyIgnoreInhibited=yes\n' | sudo tee /etc/systemd/logind.conf.d/torus-power.conf >/dev/null
-echo "   적용은 다시 켠 뒤부터"
+sudo tee /etc/systemd/system/torus-powerkey.service >/dev/null <<UNIT
+[Unit]
+Description=Torus power button (one press = shutdown)
+
+[Service]
+ExecStart=/usr/bin/python3 $APP/pi/powerkey.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable --now torus-powerkey.service
 
 echo "== [6/6] 랜 주소 고정"
 MYIP=$IP_A; [[ "$ROLE" == "B" ]] && MYIP=$IP_B

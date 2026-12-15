@@ -235,11 +235,11 @@ function info(k, go, page = 0) {
       <div class="ititle">${title}</div>
       <div class="itext">${text.map((x) => `<p>${x}</p>`).join('')}</div>
     </div></div>
-    <div class="row"><button class="btn sm" id="back">창구 고르기로</button><div class="grow pager">${pages.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('')}</div>
-      ${page ? '<button class="btn" id="prev" style="min-height:62px;font-size:22px">이전</button>' : ''}<button class="btn y" id="nextp" style="min-height:62px;font-size:22px;min-width:190px">${last ? '이 창구로' : '다음'}</button></div></div>`);
+    <div class="row"><button class="btn sm" id="back"${last ? ' style="visibility:hidden"' : ''}>창구 고르기로</button><div class="grow pager">${pages.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('')}</div>
+      ${page ? '<button class="btn" id="prev" style="min-height:62px;font-size:22px">이전</button>' : ''}<button class="btn y" id="nextp" style="min-height:62px;font-size:22px;min-width:190px">${last ? '창구 고르기로' : '다음'}</button></div></div>`);
   $('#back').onclick = () => windowSel();
   if (page) $('#prev').onclick = () => info(k, go, page - 1);
-  $('#nextp').onclick = () => (last ? go(k) : info(k, go, page + 1));
+  $('#nextp').onclick = () => (last ? windowSel() : info(k, go, page + 1));
   if (kind === 'anim') infoAnim(k, low, t);
 }
 

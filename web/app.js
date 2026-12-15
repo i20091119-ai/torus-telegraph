@@ -694,7 +694,8 @@ async function admin() {
   $('#aPrint').onclick = async () => {
     $('#aPrintR').textContent = '보내는 중';
     const ok = await printTicket({ kind: 'morse', lines: ['토러스 전신국 전보', '시험 인쇄 · 콘솔 ' + CFG.console, new Date().toLocaleString('ko-KR')], units: morseUnits('OK'), foot: ['이 종이가 나오면 프린터는 정상이야.'] });
-    if (alive(t)) $('#aPrintR').textContent = ok ? '프린터로 보냄' : '프린터로 보내지 못함';
+    let why = ''; if (!ok) { try { why = (await (await fetch('/status')).json()).printError || ''; } catch (e) { /* 무시 */ } }
+    if (alive(t)) $('#aPrintR').textContent = ok ? '프린터로 보냄' : '보내지 못함' + (why ? ' — ' + why.slice(0, 90) : '');
   };
 }
 

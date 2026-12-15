@@ -223,39 +223,62 @@ def render_ticket(tk):
     return img.crop((0, 0, W, y + 30))
 
 
+PRINT_ERROR = ""                                     # 마지막 인쇄 실패 까닭(관리자 화면에 보인다)
+
+
 def find_usb_printer():
-    """USB에 꽂힌 프린터(인터페이스 종류 7)를 찾아 (제조사 번호, 제품 번호)를 돌려준다. 없으면 None."""
-    try:
-        import usb.core
-        for d in usb.core.find(find_all=True):
-            try:
-                for cfg in d:
-                    for intf in cfg:
-                        if intf.bInterfaceClass == 7:
-                            return d.idVendor, d.idProduct
-            except Exception:
-                continue
-    except Exception as e:
-        print("프린터 찾기 실패:", e)
+    """USB에 꽂힌 프린터(인터페이스 종류 7)를 찾는다. 없으면 None.
+    돌려주는 것: 제조사 번호, 제품 번호, 보내는 통로(out_ep), 받는 통로(in_ep). 통로 번호는 프린터마다 다르다."""
+    import usb.core
+    import usb.util
+    for d in usb.core.find(find_all=True):
+        try:
+            for cfg in d:
+                for intf in cfg:
+                    if intf.bInterfaceClass != 7:
+                        continue
+                    out_ep = in_ep = None
+                    for ep in intf:
+                        if usb.util.endpoint_type(ep.bmAttributes) != usb.util.ENDPOINT_TYPE_BULK:
+                            continue
+                        if usb.util.endpoint_direction(ep.bEndpointAddress) == usb.util.ENDPOINT_OUT:
+                            out_ep = out_ep or ep.bEndpointAddress
+                        else:
+                            in_ep = in_ep or ep.bEndpointAddress
+                    if out_ep is not None:
+                        return {"vendor": d.idVendor, "product": d.idProduct, "out_ep": out_ep, "in_ep": in_ep or 0x82}
+        except Exception:
+            continue
     return None
 
 
 def send_to_printer(img):
-    """프린터로 보낸다. 프린터가 없거나 실패하면 False."""
+    """프린터로 보낸다. 프린터가 없거나 실패하면 False. 실패 까닭은 PRINT_ERROR 에 남긴다."""
+    global PRINT_ERROR
     p = CFG.get("printer")
     if not p:
+        PRINT_ERROR = "프린터 설정 없음"
         return False
     try:
         if p.get("type") == "usb":
             from escpos.printer import Usb
+            found = find_usb_printer()
             if str(p.get("vendor", "auto")) == "auto":       # 번호를 적지 않으면 꽂힌 프린터를 찾아 쓴다
-                ids = find_usb_printer()
-                if not ids:
-                    print("인쇄 실패: USB 프린터를 찾지 못함")
+                if not found:
+                    PRINT_ERROR = "USB 프린터를 찾지 못함(전원·선 확인)"
+                    print("인쇄 실패:", PRINT_ERROR)
                     return False
-                dev = Usb(ids[0], ids[1])
+                vid, pid = found["vendor"], found["product"]
             else:
-                dev = Usb(int(str(p["vendor"]), 16), int(str(p["product"]), 16))
+                vid, pid = int(str(p["vendor"]), 16), int(str(p["product"]), 16)
+            eps = {}
+            if found and (found["vendor"], found["product"]) == (vid, pid):
+                eps = {"out_ep": found["out_ep"], "in_ep": found["in_ep"]}
+            if "out_ep" in p:
+                eps["out_ep"] = int(str(p["out_ep"]), 16)
+            if "in_ep" in p:
+                eps["in_ep"] = int(str(p["in_ep"]), 16)
+            dev = Usb(vid, pid, **eps)
         elif p.get("type") == "serial":
             from escpos.printer import Serial
             dev = Serial(p["port"], baudrate=int(p.get("baud", 9600)))
@@ -267,13 +290,16 @@ def send_to_printer(img):
             dev = Win32Raw(p["name"])
             dev.open()
         else:
+            PRINT_ERROR = "모르는 프린터 종류"
             return False
         dev.image(img.convert("1"))
         dev.cut()
         dev.close()
+        PRINT_ERROR = ""
         return True
     except Exception as e:
-        print("인쇄 실패:", e)
+        PRINT_ERROR = f"{type(e).__name__}: {e}"
+        print("인쇄 실패:", PRINT_ERROR)
         return False
 
 
@@ -332,6 +358,7 @@ async def status_handler(request):                   # 관리자 화면이 읽�
         "gpio": CFG.get("gpio"), "gpioOk": hasattr(start_gpio, "key"),
         "clients": [c["id"] for c in clients.values()],
         "version": app_version(),
+        "printError": PRINT_ERROR,
     })
 
 
@@ -360,6 +387,10 @@ async def no_cache(request, handler):
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(line_buffering=True)      # 기록(journalctl)에 바로 남게
+    except Exception:
+        pass
     app = web.Application(middlewares=[no_cache])
     app.router.add_get("/", index)
     app.router.add_get("/config", config_handler)

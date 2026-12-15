@@ -223,6 +223,23 @@ def render_ticket(tk):
     return img.crop((0, 0, W, y + 30))
 
 
+def find_usb_printer():
+    """USB에 꽂힌 프린터(인터페이스 종류 7)를 찾아 (제조사 번호, 제품 번호)를 돌려준다. 없으면 None."""
+    try:
+        import usb.core
+        for d in usb.core.find(find_all=True):
+            try:
+                for cfg in d:
+                    for intf in cfg:
+                        if intf.bInterfaceClass == 7:
+                            return d.idVendor, d.idProduct
+            except Exception:
+                continue
+    except Exception as e:
+        print("프린터 찾기 실패:", e)
+    return None
+
+
 def send_to_printer(img):
     """프린터로 보낸다. 프린터가 없거나 실패하면 False."""
     p = CFG.get("printer")
@@ -231,7 +248,14 @@ def send_to_printer(img):
     try:
         if p.get("type") == "usb":
             from escpos.printer import Usb
-            dev = Usb(int(str(p["vendor"]), 16), int(str(p["product"]), 16))
+            if str(p.get("vendor", "auto")) == "auto":       # 번호를 적지 않으면 꽂힌 프린터를 찾아 쓴다
+                ids = find_usb_printer()
+                if not ids:
+                    print("인쇄 실패: USB 프린터를 찾지 못함")
+                    return False
+                dev = Usb(ids[0], ids[1])
+            else:
+                dev = Usb(int(str(p["vendor"]), 16), int(str(p["product"]), 16))
         elif p.get("type") == "serial":
             from escpos.printer import Serial
             dev = Serial(p["port"], baudrate=int(p.get("baud", 9600)))

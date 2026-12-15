@@ -7,8 +7,7 @@
   "gpio": 17,
   "printer": {
     "type": "usb",
-    "vendor": "0x0000",
-    "product": "0x0000"
+    "vendor": "auto"
   },
   "paperWidth": 576,
   "adminPin": "0000"

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 토러스 전신국 — 라즈베리파이 설치 (라즈베리파이 OS 데스크톱, 파이 5 기준)
-# 사용:  bash pi/setup-pi.sh A        ← 콘솔 A(프린터가 달린 쪽)
+# 사용:  bash pi/setup-pi.sh A        ← 콘솔 A
 #        bash pi/setup-pi.sh B        ← 콘솔 B
 # 하는 일: 꾸러미 설치 → config.json 만들기 → 서버 자동 실행 등록 → 전체 화면 자동 실행 등록 → 화면 꺼짐 끄기 → (물어본 뒤) 랜 주소 고정
 # 인터넷이 되는 상태에서 한 번 실행한다. 다시 실행해도 된다(config.json 은 덮어쓰지 않는다).
@@ -32,23 +32,23 @@ elif [[ "$ROLE" == "A" ]]; then
   "rotate": 180,
   "adminPin": "0000",
   "gpio": $GPIO_PIN,
-  "printer": null,
+  "printer": { "type": "usb", "vendor": "auto" },
   "paperWidth": 576
 }
 JSON
-  echo "   만듦 (프린터는 연결한 뒤 README 의 '프린터' 항목대로 적는다)"
+  echo "   만듦 (프린터는 USB로 꽂으면 자동으로 찾는다)"
 else
   cat > "$APP/config.json" <<JSON
 {
   "console": "B",
   "hub": "ws://$IP_A:8000/ws",
-  "printVia": "http://$IP_A:8000",
   "printerSide": "left",
   "showKeyButton": false,
   "rotate": 180,
   "adminPin": "0000",
   "gpio": $GPIO_PIN,
-  "printer": null
+  "printer": { "type": "usb", "vendor": "auto" },
+  "paperWidth": 576
 }
 JSON
   echo "   만듦"

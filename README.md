@@ -57,7 +57,7 @@
    - 꾸러미 설치, `config.json` 만들기, 서버 자동 실행(꺼지면 다시 켜짐), 전체 화면 자동 실행, 화면 꺼짐 끄기, 랜 주소 고정(A = 192.168.10.1, B = 192.168.10.2)
 3. 두 콘솔을 랜선 하나로 바로 잇는다
 4. 전신기: 한쪽 선은 GPIO 17(핀 11), 다른 쪽은 GND(핀 9). 번호를 바꾸려면 `config.json`의 `gpio`
-5. 프린터(콘솔 A): USB로 꽂고 `lsusb`에 나온 `ID xxxx:yyyy`를 `config.json`에 적는다 → `"printer": {"type": "usb", "vendor": "0xxxxx", "product": "0xyyyy"}` → `sudo systemctl restart torus-server`
+5. 프린터(콘솔마다 1대): USB로 꽂으면 자동으로 찾는다(`"printer": {"type": "usb", "vendor": "auto"}`). 못 찾으면 `lsusb`에 나온 `ID xxxx:yyyy`를 `"vendor": "0xxxxx", "product": "0xyyyy"`로 적고 `sudo systemctl restart torus-server`
 6. `rotate: 180`은 모니터를 뒤집어 달았을 때. 화면만 돌리므로 운영체제 화면 회전은 하지 않는다
 7. 확인: 대기 화면 왼쪽 위를 3초 누르면 관리자 화면(번호 0000). 전신기·소리·시험 인쇄·옆 콘솔 연결을 본다
 
@@ -90,7 +90,7 @@
 - 낱말표 v2는 사람 대상 시험 전이다. 시범 운영에서 막히는 낱말을 바꾼다
 - 책상 위 부호표(170×260 mm 2장)에 수학문화관 로고 넣기
 - `web/assets/` 그림을 1024 px 원본으로 교체(파일 이름은 그대로)
-- 프린터: 세우 SLK-TS100(80 mm, 203 dpi, 한 줄 576점, ESC/POS 호환, USB·시리얼·랜, 부분 절단, 전원 24 V 어댑터). 콘솔 A에 USB로 연결하고 `lsusb`로 나온 번호를 `printer`에 적는다. 콘솔 B는 `printVia`로 콘솔 A에 인쇄를 맡긴다
+- 프린터: 세우 SLK-TS100(80 mm, 203 dpi, 한 줄 576점, ESC/POS 호환, USB·시리얼·랜, 부분 절단, 전원 24 V 어댑터). 콘솔마다 1대씩 USB로 연결한다(자동으로 찾음). 한 대만 쓸 때는 프린터가 없는 콘솔에 `printVia`로 다른 콘솔 주소를 적는다
 
 ## 자동 업데이트(켤 때 새 판 받기)
 

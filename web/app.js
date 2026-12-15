@@ -672,7 +672,7 @@ async function admin() {
     <div class="row grow" style="align-items:stretch;gap:14px">
       ${card('소리', `<div class="row" style="flex-wrap:wrap;gap:8px">${[['m', '모스 소리'], ['k', '두드림'], ['ok', '맞음'], ['no', '다름'], ['arrive', '전보 도착'], ['send', '답이 감'], ['invite', '부름'], ['link', '이어짐'], ['end', '임명']].map(([k, n]) => `<button class="btn sm" data-s="${k}">${n}</button>`).join('')}</div>
         <div class="row"><button class="btn sm" id="vm">작게</button><div class="h" style="min-width:150px;text-align:center">소리 크기 <span id="vn"></span></div><button class="btn sm" id="vp">크게</button></div>`)}
-      ${card('화면', `<div class="adm" id="aScr"></div><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm" id="aReload">앱 다시 불러오기</button><button class="btn sm" id="aFlip">화면 뒤집어 보기</button><button class="btn sm y" id="aClose">닫기</button></div>`)}
+      ${card('화면', `<div class="adm" id="aScr"></div><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm" id="aReload">앱 다시 불러오기</button><button class="btn sm" id="aFlip">화면 뒤집어 보기</button><button class="btn sm" id="aQuit">바탕화면으로 나가기</button><button class="btn sm y" id="aClose">닫기</button></div>`)}
     </div></div>`);
   const net = () => { if (!alive(t)) return; $('#aNet').innerHTML = `콘솔 이름: <b>${CFG.console}</b><br>서버: <b>${Net.ws && Net.ws.readyState === 1 ? '이어짐' : '끊김'}</b>${CFG.hub ? ' (' + CFG.hub + ')' : ''}<br>옆 콘솔: <b>${Net.peer ? '켜져 있음' : '안 보임'}</b>`; };
   net(); Net.onPresence = net; const iv = setInterval(() => (alive(t) ? net() : clearInterval(iv)), 2000);
@@ -686,6 +686,7 @@ async function admin() {
   $('#aReload').onclick = () => location.reload();
   $('#aFlip').onclick = () => { CFG.rotate = CFG.rotate ? 0 : 180; fit(); };
   $('#aClose').onclick = idle;
+  $('#aQuit').onclick = () => { fetch('/kiosk/stop', { method: 'POST' }).catch(() => {}); };   // 다시 켜면 앱이 다시 뜬다
   let st = null; try { st = await (await fetch('/status')).json(); } catch (e) { /* 서버 없이 열었을 때 */ }
   if (!alive(t)) return;
   $('#aGpio').innerHTML = st ? (st.gpio == null ? 'GPIO: 쓰지 않음(스페이스바·화면 버튼)' : `GPIO ${st.gpio}번: <b>${st.gpioOk ? '준비됨' : '열지 못함'}</b>`) : '서버 상태를 읽지 못함';

@@ -335,6 +335,14 @@ async def status_handler(request):                   # 관리자 화면이 읽�
     })
 
 
+async def kiosk_stop_handler(request):               # 관리자 화면의 '바탕화면으로 나가기'. 이 기기에서 누른 것만 받는다
+    if request.remote not in ("127.0.0.1", "::1"):
+        return web.json_response({"ok": False}, status=403)
+    import subprocess
+    subprocess.Popen("sleep 0.3; pkill -f start-kiosk.sh; pkill -f chromium", shell=True)
+    return web.json_response({"ok": True})
+
+
 async def config_handler(request):
     keys = ["console", "hub", "printerSide", "showKeyButton", "rotate", "adminPin", "idleSec", "inviteSec", "freeSec", "freeOnlySec"]
     return web.json_response({k: CFG[k] for k in keys})
@@ -358,6 +366,7 @@ def main():
     app.router.add_get("/status", status_handler)
     app.router.add_get("/ws", ws_handler)
     app.router.add_post("/print", print_handler)
+    app.router.add_post("/kiosk/stop", kiosk_stop_handler)
     app.router.add_static("/", WEB)
 
     async def on_start(app):

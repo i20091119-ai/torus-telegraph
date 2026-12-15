@@ -16,6 +16,7 @@ GPIO_PIN=17
 echo "== [1/6] 꾸러미 설치"
 sudo apt-get update
 sudo apt-get install -y python3-venv python3-aiohttp python3-pil python3-gpiozero python3-lgpio python3-usb fonts-noto-cjk curl
+command -v chromium >/dev/null || command -v chromium-browser >/dev/null || sudo apt-get install -y chromium || sudo apt-get install -y chromium-browser || echo "   (크로미움 설치 실패 — 인터넷 연결 뒤 다시 실행)"
 python3 -m venv --system-site-packages "$APP/.venv"
 "$APP/.venv/bin/pip" install --quiet python-escpos || echo "   (python-escpos 설치 실패 — 프린터를 쓰려면 인터넷 연결 뒤 다시 실행)"
 

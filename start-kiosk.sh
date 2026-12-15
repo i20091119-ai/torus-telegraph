@@ -9,6 +9,7 @@ if ! up; then                                   # 서버가 자동 실행으로 
   for _ in $(seq 1 15); do up && break; sleep 1; done
 fi
 BROWSER="$(command -v chromium || command -v chromium-browser)"
+if [[ -z "$BROWSER" ]]; then echo "크로미움이 없음: sudo apt-get install -y chromium"; exit 1; fi
 while true; do                                  # 브라우저가 꺼지면 다시 띄운다
   "$BROWSER" --kiosk --noerrdialogs --disable-infobars --disable-session-crashed-bubble --disable-pinch \
     --overscroll-history-navigation=0 --autoplay-policy=no-user-gesture-required --password-store=basic \
